@@ -9,9 +9,15 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "generate-types": "wrangler types"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^14.4.9",
     "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0",
+    "wrangler": "^4.169.1"
   }
 }

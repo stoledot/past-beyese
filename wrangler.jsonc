@@ -1,0 +1,61 @@
+
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "past-beyese",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-11-23",
+  "compatibility_flags": [
+    "global_fetch_strictly_public",
+    "nodejs_compat"
+  ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "past-beyese-dev",
+      "database_id": "09af7823-162a-4645-b122-267b3c601427",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "env": {
+    "preview": {
+      "name": "past-beyese-preview",
+      "assets": {
+        "directory": "./dist",
+        "binding": "ASSETS"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "past-beyese-preview",
+          "database_id": "bd2f4ac0-38c0-4fba-a0a3-101f81d2a8df",
+          "migrations_dir": "migrations"
+        }
+      ]
+    },
+
+    "production": {
+      "name": "past-beyese-prod",
+      "assets": {
+        "directory": "./dist",
+        "binding": "ASSETS"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "past-beyese-prod",
+          "database_id": "a8563f23-465c-4869-a640-44815a9f85e6",
+          "migrations_dir": "migrations"
+        }
+      ]
+    }
+  }
+}
