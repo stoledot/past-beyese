@@ -451,3 +451,24 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 >>>>>>> 669ac94 ("Initial commit from Astro")
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.output/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Wrangler
+.wrangler/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
