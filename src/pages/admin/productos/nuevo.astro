@@ -1,0 +1,20 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import ProductForm from '../../../components/products/ProductForm.astro';
+import { requireAdmin } from '../../../features/auth/permissions';
+import { createCsrfToken } from '../../../features/auth/csrf';
+
+export const prerender = false;
+
+const admin = requireAdmin(Astro);
+if (admin instanceof Response) return admin;
+
+createCsrfToken(Astro.cookies, Astro.url.protocol === 'https:');
+---
+
+<AdminLayout title="Nuevo producto" active="/admin/productos">
+  <p class="mb-5">
+    <a href="/admin/productos" class="font-bold text-berry">← Productos</a>
+  </p>
+  <ProductForm />
+</AdminLayout>

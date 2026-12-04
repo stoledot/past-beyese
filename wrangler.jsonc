@@ -32,6 +32,7 @@
     }
   ],
 
+
   "env": {
     "preview": {
       "name": "past-beyese-preview",
@@ -45,6 +46,12 @@
           "database_name": "past-beyese-preview",
           "database_id": "bd2f4ac0-38c0-4fba-a0a3-101f81d2a8df",
           "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "PRODUCT_IMAGES",
+          "bucket_name": "pasteleria-product-images"
         }
       ]
     },
@@ -61,6 +68,12 @@
           "database_name": "past-beyese-prod",
           "database_id": "a8563f23-465c-4869-a640-44815a9f85e6",
           "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "PRODUCT_IMAGES",
+          "bucket_name": "pasteleria-product-images"
         }
       ]
     }

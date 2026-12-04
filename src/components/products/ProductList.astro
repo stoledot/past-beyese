@@ -1,0 +1,55 @@
+---
+import { env } from 'cloudflare:workers';
+import ProductCard from './ProductCard.astro';
+import { listProducts } from '../../features/products/db';
+import type { Product } from '../../features/products/types';
+import type { ProductImage } from '../../features/products/types';
+
+interface Props {
+  limit?: number;
+  eyebrow?: string;
+  title?: string;
+  href?: string;
+  linkLabel?: string;
+}
+
+const {
+  limit = 4,
+  eyebrow = 'Lo más querido',
+  title = 'Favoritos de la casa',
+  href = '/tienda',
+  linkLabel = 'Ver toda la tienda ↗',
+} = Astro.props;
+const safeLimit = Math.max(1, Math.min(24, Math.floor(Number(limit) || 4)));
+const products = (await listProducts(true)).slice(0, safeLimit);
+const featured: Product[] = await Promise.all(products.map(async (product) => {
+  const result = await env.DB.prepare(
+    'SELECT * FROM product_images WHERE product_id=? ORDER BY position,id'
+  ).bind(product.id).all<ProductImage>();
+  product.images = result.results as Product['images'];
+  return product;
+}));
+---
+
+<section class="bg-cream px-5 py-16 sm:px-8 sm:py-24">
+  <div class="mx-auto max-w-7xl">
+    <div class="mb-9 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[.2em] text-teal">{eyebrow}</p>
+        <h2 class="mt-2 font-display text-4xl text-berry sm:text-5xl">{title}</h2>
+      </div>
+      <a href={href} class="text-sm font-bold text-berry">{linkLabel}</a>
+    </div>
+
+    {featured.length ? (
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {featured.map((product, index) => <ProductCard product={product} index={index} />)}
+      </div>
+    ) : (
+      <p class="rounded-2xl border border-berry/10 bg-white p-6 text-ink/65">
+        Aún no hay productos publicados. Visita la tienda pronto.
+      </p>
+    )}
+  </div>
+</section>
+

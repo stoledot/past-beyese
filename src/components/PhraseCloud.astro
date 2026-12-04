@@ -1,86 +1,225 @@
 ---
 const frases = [
-  'hecho con cariño', 'un dulce momento', 'recién horneado', 'para compartir',
-  'un antojo feliz', 'hecho en casa', 'celebra lo rico', 'una rebanada más',
-  'horneado para ti', 'pequeñas alegrías', 'sabor a hogar', 'con mucho amor',
+  'hecho con cariño',
+  'un dulce momento',
+  'recién horneado',
+  'para compartir',
+  'un antojo feliz',
+  'hecho en casa',
+  'celebra lo rico',
+  'una rebanada más',
+  'horneado para ti',
+  'pequeñas alegrías',
+  'sabor a hogar',
+  'con mucho amor',
 ];
 ---
-<div class="phrase-cloud relative mx-auto min-h-[390px] w-full max-w-lg sm:min-h-[460px]" data-phrase-cloud aria-label="Frases dulces de Be & Ese">
-  {frases.map((frase) => <span class="phrase-cloud__phrase" data-phrase>{frase}</span>)}
+
+<div
+  class="phrase-cloud relative min-h-[480px] w-full overflow-hidden sm:min-h-[560px] lg:min-h-[650px]"
+  data-phrase-cloud
+  aria-label="Frases dulces de Be & Ese"
+>
+  {frases.map((frase) => (
+    <span class="phrase-cloud__phrase" data-phrase>
+      {frase}
+    </span>
+  ))}
 </div>
 
+<style>
+  .phrase-cloud {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+  }
+
+  .phrase-cloud__phrase {
+    position: absolute;
+    display: block;
+    width: max-content;
+    max-width: 90%;
+    line-height: 1.2;
+    font-weight: 800;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    transform-origin: center;
+  }
+
+  .phrase-cloud__pink {
+    color: #ffb6cb;
+  }
+
+  .phrase-cloud__cream {
+    color: #fff0d8;
+  }
+
+  .phrase-cloud__teal {
+    color: #8ce0d4;
+  }
+</style>
+
 <script>
-  const clouds = document.querySelectorAll<HTMLElement>('[data-phrase-cloud]:not([data-ready])');
+  const clouds = document.querySelectorAll<HTMLElement>(
+    '[data-phrase-cloud]:not([data-ready])'
+  );
+
   const sizes = [13, 15, 17, 19, 22, 25, 29, 34];
-  const colors = ['phrase-cloud__pink', 'phrase-cloud__cream', 'phrase-cloud__teal'];
+
+  const colors = [
+    'phrase-cloud__pink',
+    'phrase-cloud__cream',
+    'phrase-cloud__teal',
+  ];
+
   const random = (max: number) => Math.random() * max;
 
   clouds.forEach((cloud) => {
     cloud.dataset.ready = 'true';
-    const phrases = [...cloud.querySelectorAll<HTMLElement>('[data-phrase]')];
+
+    const phrases = Array.from(
+      cloud.querySelectorAll<HTMLElement>('[data-phrase]')
+    );
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    // Preparación visual
     phrases.forEach((phrase) => {
-      phrase.style.fontSize = `${sizes[Math.floor(random(sizes.length))]}px`;
-      phrase.classList.add(colors[Math.floor(random(colors.length))]);
+      phrase.style.fontSize =
+        `${sizes[Math.floor(random(sizes.length))]}px`;
+
+      phrase.classList.add(
+        colors[Math.floor(random(colors.length))]
+      );
+
+      phrase.style.left = '0px';
+      phrase.style.top = '0px';
+      phrase.style.opacity = '0';
+      phrase.style.willChange = 'transform, opacity';
     });
 
     const arrange = () => {
-      const bounds = cloud.getBoundingClientRect();
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const flightLayer = document.createElement('div');
-      flightLayer.className = 'phrase-cloud__flight-layer';
-      document.body.append(flightLayer);
-      phrases.forEach((phrase) => {
-        flightLayer.append(phrase);
-        const maxX = Math.max(0, window.innerWidth - phrase.offsetWidth);
-        const maxY = Math.max(0, window.innerHeight - phrase.offsetHeight);
-        phrase.style.position = 'fixed';
-        phrase.style.left = `${random(maxX)}px`;
-        phrase.style.top = `${random(maxY)}px`;
-        phrase.style.transform = `rotate(${random(44) - 22}deg) scale(.72)`;
-        phrase.style.opacity = '0';
-        phrase.style.transition = reducedMotion ? 'none' : 'left 1.25s cubic-bezier(.2,.75,.25,1), top 1.25s cubic-bezier(.2,.75,.25,1), transform 1.25s cubic-bezier(.2,.75,.25,1), opacity .25s ease';
+      const width = cloud.clientWidth;
+      const height = cloud.clientHeight;
+
+      if (!width || !height) return;
+
+      // Coordenadas relativas exclusivamente al contenedor.
+      const getPosition = (phrase: HTMLElement) => {
+        const maxX = Math.max(0, width - phrase.offsetWidth);
+        const maxY = Math.max(0, height - phrase.offsetHeight);
+
+        return {
+          x: random(maxX),
+          y: random(maxY),
+          angle: random(34) - 17,
+        };
+      };
+
+      // Posiciones iniciales.
+      const initialPositions = phrases.map((phrase) => ({
+        ...getPosition(phrase),
+        scale: 0.65 + random(0.2),
+      }));
+
+      // Posiciones finales.
+      const finalPositions = phrases.map((phrase) => ({
+        ...getPosition(phrase),
+        scale: 1,
+      }));
+
+      phrases.forEach((phrase, index) => {
+        const pos = initialPositions[index];
+
+        phrase.style.transform = `
+          translate(${pos.x}px, ${pos.y}px)
+          rotate(${pos.angle}deg)
+          scale(${pos.scale})
+        `;
       });
 
-      requestAnimationFrame(() => requestAnimationFrame(() => {
+      // Sin animación cuando el usuario lo solicita.
+      if (reducedMotion) {
         phrases.forEach((phrase, index) => {
-          const x = bounds.left + random(Math.max(0, bounds.width - phrase.offsetWidth));
-          const y = bounds.top + random(Math.max(0, bounds.height - phrase.offsetHeight));
-          const angle = random(34) - 17;
-          phrase.style.left = `${reducedMotion ? x - bounds.left : x}px`;
-          phrase.style.top = `${reducedMotion ? y - bounds.top : y}px`;
-          phrase.style.transform = `rotate(${angle}deg) scale(1)`;
+          const pos = finalPositions[index];
+
+          phrase.style.transform = `
+            translate(${pos.x}px, ${pos.y}px)
+            rotate(${pos.angle}deg)
+            scale(1)
+          `;
+
           phrase.style.opacity = '1';
-          if (reducedMotion) {
-            cloud.append(phrase);
-            phrase.style.position = 'absolute';
-            if (index === phrases.length - 1) flightLayer.remove();
-          } else if (index === 0) {
-            let finalized = false;
-            phrase.addEventListener('transitionend', (event) => {
-              if (event.propertyName !== 'left' || finalized) return;
-              finalized = true;
-              const currentBounds = cloud.getBoundingClientRect();
-              phrases.forEach((item) => {
-                const rect = item.getBoundingClientRect();
-                cloud.append(item);
-                item.style.position = 'absolute';
-                item.style.left = `${rect.left - currentBounds.left}px`;
-                item.style.top = `${rect.top - currentBounds.top}px`;
-                item.style.transition = 'none';
-              });
-              flightLayer.remove();
-            });
-          }
+          phrase.style.willChange = 'auto';
         });
-      }));
+
+        return;
+      }
+
+      // Fase 1: aparición.
+      requestAnimationFrame(() => {
+        phrases.forEach((phrase) => {
+          phrase.style.transition = 'opacity .35s ease';
+          phrase.style.opacity = '1';
+        });
+
+        // Fase 2: desplazamiento aleatorio.
+        window.setTimeout(() => {
+          phrases.forEach((phrase) => {
+            const pos = getPosition(phrase);
+
+            phrase.style.transition =
+              'transform .65s cubic-bezier(.2,.75,.25,1)';
+
+            phrase.style.transform = `
+              translate(${pos.x}px, ${pos.y}px)
+              rotate(${pos.angle}deg)
+              scale(.85)
+            `;
+          });
+
+          // Fase 3: acomodación definitiva.
+          window.setTimeout(() => {
+            phrases.forEach((phrase, index) => {
+              const pos = finalPositions[index];
+
+              phrase.style.transition =
+                'transform .85s cubic-bezier(.2,.75,.25,1)';
+
+              phrase.style.transform = `
+                translate(${pos.x}px, ${pos.y}px)
+                rotate(${pos.angle}deg)
+                scale(1)
+              `;
+            });
+
+            // Liberar recursos de animación.
+            window.setTimeout(() => {
+              phrases.forEach((phrase) => {
+                phrase.style.willChange = 'auto';
+              });
+            }, 900);
+
+          }, 700);
+
+        }, 350);
+      });
     };
 
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        observer.disconnect();
-        window.setTimeout(arrange, 180);
-      }
-    }, { threshold: 0.35 });
+    // Animar únicamente cuando la sección sea visible.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          arrange();
+        }
+      },
+      { threshold: 0.2 }
+    );
+
     observer.observe(cloud);
   });
 </script>

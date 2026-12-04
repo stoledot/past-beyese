@@ -57,3 +57,9 @@ CREATE TABLE product_images (
     created_at INTEGER NOT NULL DEFAULT (unixepoch()),
     FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
 );
+
+
+CREATE INDEX IF NOT EXISTS idx_products_status_updated ON products(status, updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_product_images_product_position ON product_images(product_id, position, id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_product_images_object_key ON product_images(object_key);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_product_images_single_cover ON product_images(product_id) WHERE is_cover=1;

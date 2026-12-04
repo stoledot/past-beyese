@@ -1,4 +1,67 @@
 ---
-import SiteLayout from '../layouts/SiteLayout.astro'; import PageIntro from '../components/PageIntro.astro'; import { brand } from '../data/site';
+import Layout from '../layouts/Layout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { brand } from '../data/site';
 ---
-<SiteLayout title="Redes y contacto" active="/contacto"><PageIntro eyebrow="Aquí estamos" title="Redes y contacto" description="Nos encantará leerte. Escríbenos para consultar disponibilidad, resolver dudas o simplemente saludarnos." /><section class="px-5 py-14 sm:px-8 sm:py-20"><div class="mx-auto grid max-w-5xl gap-5 md:grid-cols-2"><a href={`https://wa.me/${brand.whatsapp}`} target="_blank" rel="noreferrer" class="rounded-3xl bg-teal p-8 text-white transition hover:-translate-y-1"><span class="text-4xl">☏</span><p class="mt-6 text-xs font-bold uppercase tracking-[.18em] text-white/65">Pedidos y consultas</p><h2 class="mt-2 font-display text-3xl">WhatsApp</h2><p class="mt-2 text-white/75">{brand.phone}</p><span class="mt-8 inline-flex rounded-full bg-white px-5 py-3 text-sm font-bold text-teal">Abrir conversación ↗</span></a><div class="rounded-3xl bg-pink p-8 text-berry"><span class="text-4xl">✿</span><p class="mt-6 text-xs font-bold uppercase tracking-[.18em] text-berry/60">Encuéntranos</p><h2 class="mt-2 font-display text-3xl">Síguenos</h2><p class="mt-2 text-berry/75">Mira lo que horneamos y comparte tus momentos dulces.</p><div class="mt-6 flex gap-3"><a href={brand.instagram} target="_blank" rel="noreferrer" class="rounded-full bg-cream px-5 py-3 text-sm font-bold">Instagram ↗</a><a href={brand.facebook} target="_blank" rel="noreferrer" class="rounded-full bg-cream px-5 py-3 text-sm font-bold">Facebook ↗</a></div></div></div><p class="mx-auto mt-8 max-w-5xl text-sm text-ink/55">El número y enlaces de redes se editan en <code>src/data/site.ts</code>.</p></section></SiteLayout>
+
+<Layout title="Redes y contacto" active="/contacto">
+  <PageIntro
+    eyebrow="Aquí estamos"
+    title="Redes y contacto"
+    description="Nos encantará leerte. Escríbenos para consultar disponibilidad, resolver dudas o simplemente saludarnos."
+  />
+
+  <section class="px-5 py-14 sm:px-8 sm:py-20">
+    <div class="mx-auto grid max-w-5xl gap-5 md:grid-cols-2">
+      <a
+        href={`https://wa.me/${brand.whatsapp}`}
+        target="_blank"
+        rel="noreferrer"
+        class="rounded-3xl bg-teal p-8 text-white transition hover:-translate-y-1"
+      >
+        <span class="text-4xl">☏</span>
+        <p class="mt-6 text-xs font-bold uppercase tracking-[.18em] text-white/65">
+          Pedidos y consultas
+        </p>
+        <h2 class="mt-2 font-display text-3xl">WhatsApp</h2>
+        <p class="mt-2 text-white/75">{brand.phone}</p>
+        <span class="mt-8 inline-flex rounded-full bg-white px-5 py-3 text-sm font-bold text-teal">
+          Abrir conversación ↗
+        </span>
+      </a>
+
+      <div class="rounded-3xl bg-pink p-8 text-berry">
+        <span class="text-4xl">✿</span>
+        <p class="mt-6 text-xs font-bold uppercase tracking-[.18em] text-berry/60">
+          Encuéntranos
+        </p>
+        <h2 class="mt-2 font-display text-3xl">Síguenos</h2>
+        <p class="mt-2 text-berry/75">
+          Mira lo que horneamos y comparte tus momentos dulces.
+        </p>
+        <div class="mt-6 flex gap-3">
+          <a
+            href={brand.instagram}
+            target="_blank"
+            rel="noreferrer"
+            class="rounded-full bg-cream px-5 py-3 text-sm font-bold"
+          >
+            Instagram ↗
+          </a>
+          <a
+            href={brand.facebook}
+            target="_blank"
+            rel="noreferrer"
+            class="rounded-full bg-cream px-5 py-3 text-sm font-bold"
+          >
+            Facebook ↗
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <p class="mx-auto mt-8 max-w-5xl text-sm text-ink/55">
+      El número y enlaces de redes se editan en <code>src/data/site.ts</code>.
+    </p>
+  </section>
+</Layout>

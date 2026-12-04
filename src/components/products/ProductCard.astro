@@ -1,0 +1,83 @@
+---
+import type { Product } from '../../features/products/types';
+import { imageUrl } from '../../features/products/images';
+
+const { product, index = 0 } = Astro.props as { product: Product; index?: number };
+const cover = product.images?.find((i) => i.is_cover)?.object_key ?? product.cover_key;
+---
+
+<article class="group paper-card flex flex-col overflow-hidden rounded-[1.35rem] border border-berry/15 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-berry/30 hover:shadow-md">
+  <a
+    href={`/tienda/${product.slug}`}
+    class="flex flex-1 flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2"
+  >
+    {/* Contenedor de imagen con overflow-hidden para el efecto zoom */}
+    <div class="relative grid aspect-[4/3] w-full place-items-center overflow-hidden bg-cream">
+      {
+        cover ? (
+          <img
+            src={imageUrl(cover)}
+            alt={product.images?.find((i) => i.object_key === cover)?.alt_text ?? product.name}
+            class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+            loading="lazy"
+          />
+        ) : (
+          <span
+            class="text-6xl transition-transform duration-300 group-hover:scale-110"
+            aria-hidden="true"
+          >
+            🍰
+          </span>
+        )
+      }
+    </div>
+
+    {/* Cuerpo de la tarjeta */}
+    <div class="flex flex-1 flex-col p-5">
+      {/* Título y Precio */}
+      <div class="flex items-start justify-between gap-3">
+        <h2 class="font-display text-xl leading-tight text-berry transition-colors group-hover:text-teal sm:text-2xl">
+          {product.name}
+        </h2>
+        <span class="mt-0.5 inline-flex shrink-0 items-baseline gap-1 rounded-full bg-teal px-3 py-1 text-sm font-bold text-white shadow-xs">
+            <span>
+            {new Intl.NumberFormat('es-MX', {
+                style: 'currency',
+                currency: product.currency || 'MXN',
+                maximumFractionDigits: 0,
+            }).format(product.price_cents / 100)}
+            </span>
+
+          <span class="text-[0.65rem] font-medium tracking-wider opacity-90">
+            {(product.currency || 'MXN').toUpperCase()}
+          </span>
+        </span>
+      </div>
+
+      {/* Subtítulo */}
+      {product.subname && (
+        <p class="mt-1.5 text-xs font-medium uppercase tracking-wide text-berry/65">
+          {product.subname}
+        </p>
+      )}
+
+      {/* Descripción */}
+      <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-ink/70">
+        {product.description}
+      </p>
+
+      {/* Pie de tarjeta siempre alineado al fondo */}
+      <div class="mt-auto pt-4">
+        <span class="inline-flex items-center gap-1 text-sm font-bold text-teal transition-colors group-hover:text-berry">
+          Ver producto
+          <span
+            aria-hidden="true"
+            class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          >
+            ↗
+          </span>
+        </span>
+      </div>
+    </div>
+  </a>
+</article>

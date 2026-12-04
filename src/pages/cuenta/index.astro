@@ -1,5 +1,5 @@
 ---
-import SessionLayout from '../../layouts/SessionLayout.astro';
+import Layout from '../../layouts/Layout.astro';
 
 export const prerender = false;
 
@@ -10,7 +10,7 @@ if (!user) {
 }
 ---
 
-<SessionLayout title="Mi cuenta" description="Tu espacio personal en Be & Ese.">
+<Layout title="Mi cuenta" description="Tu espacio personal en Be & Ese.">
   <div class="mx-auto max-w-5xl">
     <div class="mb-8">
       <p class="text-xs font-bold uppercase tracking-[.2em] text-berry">Tu espacio personal</p>
@@ -66,4 +66,4 @@ if (!user) {
       </aside>
     </div>
   </div>
-</SessionLayout>
+</Layout>

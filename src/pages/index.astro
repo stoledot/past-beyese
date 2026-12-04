@@ -1,17 +1,59 @@
 ---
-import SiteLayout from '../layouts/SiteLayout.astro';
-import { brand, products } from '../data/site';
-import ProductCard from '../components/ProductCard.astro';
+import Layout from '../layouts/Layout.astro';
+import { brand } from '../data/site';
+import ProductList from '../components/products/ProductList.astro';
 import PhraseCloud from '../components/PhraseCloud.astro';
 ---
-<SiteLayout title="Pastelería artesanal" description="Pasteles, panqués y antojos hechos en casa con mucho cariño.">
-  <section class="relative overflow-hidden bg-berry px-5 pb-20 pt-12 text-white sm:px-8 sm:pb-28 sm:pt-20">
-    <div class="absolute -right-16 top-10 h-72 w-72 rounded-full bg-pink/10 blur-2xl"></div><div class="absolute -bottom-28 left-[38%] h-72 w-72 rounded-full border border-white/10"></div>
-    <div class="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.08fr_.92fr]">
-      <div><span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-[.18em] text-pink"><span>✳</span> Horneado con cariño</span><h1 class="mt-7 max-w-3xl font-display text-6xl leading-[.92] sm:text-7xl lg:text-[5.8rem]">Un antojo<br />hecho <span class="text-pink">para ti.</span></h1><p class="mt-7 max-w-xl text-lg leading-relaxed text-white/75">Pasteles, panqués y pequeñas alegrías para celebrar los días grandes y los de todos los días.</p><div class="mt-9 flex flex-wrap gap-3"><a href="/catalogo" class="rounded-full bg-cream px-6 py-3.5 text-sm font-extrabold text-berry transition hover:-translate-y-0.5">Explorar el catálogo <span class="ml-2">↗</span></a><a href="/nosotros" class="rounded-full border border-white/35 px-6 py-3.5 text-sm font-bold transition hover:bg-white/10">Conócenos</a></div><div class="mt-10 flex items-center gap-3 text-sm text-white/60"><span class="flex -space-x-2"><i class="grid h-8 w-8 place-items-center rounded-full border-2 border-berry bg-pink not-italic">♡</i><i class="grid h-8 w-8 place-items-center rounded-full border-2 border-berry bg-cream not-italic">✿</i><i class="grid h-8 w-8 place-items-center rounded-full border-2 border-berry bg-teal text-white not-italic">✳</i></span> Hecho en casa, para compartir</div></div>
+
+<Layout
+  title="Pastelería artesanal"
+  description="Pasteles, panqués y antojos hechos en casa con mucho cariño."
+>
+  <!-- HERO -->
+  <section
+    class="relative isolate w-full overflow-hidden bg-berry text-white"
+  >
+    <!-- Decoración -->
+    <div class="pointer-events-none absolute -right-16 top-10 h-72 w-72 rounded-full bg-pink/10 blur-2xl"></div>
+    <div class="pointer-events-none absolute -bottom-28 left-[38%] h-72 w-72 rounded-full border border-white/10"></div>
+    <div class="pointer-events-none absolute left-[-8rem] top-1/2 h-80 w-80 -translate-y-1/2 rounded-full bg-teal/10 blur-3xl"></div>
+
+    <!-- Nube tipográfica a todo el ancho -->
+    <div class="relative w-full">
       <PhraseCloud />
     </div>
   </section>
-  <section class="bg-cream px-5 py-16 sm:px-8 sm:py-24"><div class="mx-auto max-w-7xl"><div class="mb-9 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p class="text-xs font-bold uppercase tracking-[.2em] text-teal">Lo más querido</p><h2 class="mt-2 font-display text-4xl text-berry sm:text-5xl">Favoritos de la casa</h2></div><a href="/catalogo" class="text-sm font-bold text-berry">Ver todo el catálogo ↗</a></div><div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{products.slice(0, 4).map((product, i) => <ProductCard product={product} index={i} />)}</div></div></section>
-  <section class="px-5 pb-16 sm:px-8 sm:pb-24"><div class="mx-auto grid max-w-7xl gap-7 overflow-hidden rounded-[2rem] bg-pink p-7 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center"><div><p class="text-xs font-bold uppercase tracking-[.2em] text-berry/65">¿Una celebración en puerta?</p><h2 class="mt-2 max-w-2xl font-display text-4xl leading-tight text-berry sm:text-5xl">El postre también merece su momento.</h2><p class="mt-4 max-w-xl leading-relaxed text-berry/75">Cuéntanos qué imaginas y lo hacemos realidad, cucharada por cucharada.</p></div><a href={`https://wa.me/${brand.whatsapp}?text=Hola%2C%20quiero%20hacer%20un%20pedido`} target="_blank" rel="noreferrer" class="rounded-full bg-teal px-7 py-4 text-center text-sm font-extrabold text-white shadow-lg shadow-teal/20 transition hover:-translate-y-1">Hagamos tu pedido ↗</a></div></section>
-</SiteLayout>
+
+  <!-- PRODUCTOS -->
+  <ProductList limit={4} />
+
+  <!-- PEDIDOS -->
+  <section class="w-full px-5 pb-16 sm:px-8 sm:pb-24">
+    <div
+      class="mx-auto grid max-w-7xl gap-7 overflow-hidden rounded-[2rem] bg-pink p-7 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center"
+    >
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[.2em] text-berry/65">
+          ¿Una celebración en puerta?
+        </p>
+
+        <h2 class="mt-2 max-w-2xl font-display text-4xl leading-tight text-berry sm:text-5xl">
+          El postre también merece su momento.
+        </h2>
+
+        <p class="mt-4 max-w-xl leading-relaxed text-berry/75">
+          Cuéntanos qué imaginas y lo hacemos realidad, cucharada por cucharada.
+        </p>
+      </div>
+
+      <a
+        href={`https://wa.me/${brand.whatsapp}?text=Hola%2C%20quiero%20hacer%20un%20pedido`}
+        target="_blank"
+        rel="noreferrer"
+        class="rounded-full bg-teal px-7 py-4 text-center text-sm font-extrabold text-white shadow-lg shadow-teal/20 transition hover:-translate-y-1"
+      >
+        Hagamos tu pedido ↗
+      </a>
+    </div>
+  </section>
+</Layout>

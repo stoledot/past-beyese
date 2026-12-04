@@ -1,46 +1,107 @@
 ---
+import { env } from 'cloudflare:workers';
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminSidebar from '../../components/admin/AdminSidebar.astro';
+import { listProducts } from '../../features/products/db';
+import { imageUrl } from '../../features/products/images';
 import { requireAdmin } from '../../features/auth/permissions';
+import type { ProductImage } from '../../features/products/types';
 
 export const prerender = false;
 
-const admin = await requireAdmin(Astro);
+const admin = requireAdmin(Astro);
+if (admin instanceof Response) return admin;
 
-if (admin instanceof Response) {
-  return admin;
-}
+const products = await listProducts();
+const hydrated = await Promise.all(
+  products.map(async (p) => {
+    p.images = (
+      await env.DB.prepare(
+        'SELECT * FROM product_images WHERE product_id=? ORDER BY position,id',
+      )
+        .bind(p.id)
+        .all<ProductImage>()
+    ).results as typeof p.images;
+    return p;
+  }),
+);
 ---
 
 <AdminLayout title="Productos" active="/admin/productos">
-  <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
     <div>
       <p class="text-xs font-bold uppercase tracking-[.2em] text-berry">Tu catálogo</p>
-      <h2 class="mt-2 font-display text-3xl text-berry sm:text-4xl">Productos</h2>
-      <p class="mt-2 text-sm text-ink/60">Organiza los productos de tu pastelería.</p>
+      <h2 class="mt-2 font-display text-3xl text-berry">Productos</h2>
     </div>
-
-    <a href="/admin/productos/nuevo" class="inline-flex items-center gap-2 rounded-full bg-berry px-5 py-3 text-sm font-bold text-white shadow-lg shadow-berry/15 transition hover:bg-berry/90">
-      <span class="text-lg">+</span> Nuevo producto
+    <a
+      href="/admin/productos/nuevo"
+      class="rounded-full bg-berry px-5 py-3 text-sm font-bold text-white"
+    >
+      + Nuevo producto
     </a>
   </div>
 
-  <section class="overflow-hidden rounded-2xl border border-berry/10 bg-white shadow-sm">
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-berry/10 p-5 sm:p-6">
-      <div>
-        <h3 class="font-display text-xl text-berry">Catálogo de productos</h3>
-        <p class="mt-1 text-xs text-ink/50">Productos disponibles en tu tienda.</p>
-      </div>
-      <a href="/catalogo" class="text-xs font-bold text-berry hover:underline">Ver catálogo público ↗</a>
-    </div>
+  <AdminSidebar active="/admin/productos" />
 
-    <div class="p-6 sm:p-12">
-      <div class="mx-auto max-w-md text-center">
-        <span class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-pink/30 text-3xl text-berry">▧</span>
-        <h3 class="mt-5 font-display text-2xl text-berry">Tu catálogo comienza aquí</h3>
-        <p class="mt-2 text-sm leading-6 text-ink/55">
-          Aquí podrás consultar, crear, editar y desactivar productos. El listado debe conectarse a tus consultas de productos en D1.
-        </p>
-      </div>
+  <section class="mt-6 overflow-hidden rounded-2xl border border-berry/10 bg-white">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-cream text-xs uppercase text-berry">
+          <tr>
+            <th class="p-4">Producto</th>
+            <th class="p-4">Precio</th>
+            <th class="p-4">Estado</th>
+            <th class="p-4">Inventario</th>
+            <th class="p-4">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            hydrated.map((p) => (
+              <tr class="border-t border-berry/10">
+                <td class="flex items-center gap-3 p-4">
+                  <div class="h-14 w-14 overflow-hidden rounded-lg bg-cream">
+                    {(p.images?.[0]?.object_key || p.cover_key) && (
+                      <img
+                        src={imageUrl(
+                          (p.images?.find((i) => i.is_cover)?.object_key || p.cover_key)!,
+                        )}
+                        alt=""
+                        class="h-full w-full object-cover"
+                      />
+                    )}
+                  </div>
+                  <div>
+                    <p class="font-bold">{p.name}</p>
+                    <p class="text-xs text-ink/50">/{p.slug}</p>
+                  </div>
+                </td>
+                <td class="p-4">
+                  ${(p.price_cents / 100).toFixed(2)} {p.currency.toUpperCase()}
+                </td>
+                <td class="p-4">
+                  {p.status === 'published'
+                    ? 'Publicado'
+                    : p.status === 'draft'
+                      ? 'Borrador'
+                      : 'Archivado'}
+                </td>
+                <td class="p-4">{p.stock ?? '—'}</td>
+                <td class="p-4">
+                  <a href={`/admin/productos/${p.id}`} class="font-bold text-teal">Editar</a>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
     </div>
+    {
+      !hydrated.length && (
+        <p class="p-8 text-center text-ink/60">
+          Todavía no hay productos. Crea el primero para comenzar.
+        </p>
+      )
+    }
   </section>
 </AdminLayout>

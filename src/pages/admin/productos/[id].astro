@@ -1,0 +1,31 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import ProductForm from '../../../components/products/ProductForm.astro';
+import ProductImageManager from '../../../components/products/ProductImageManager.astro';
+import { requireAdmin } from '../../../features/auth/permissions';
+import { createCsrfToken } from '../../../features/auth/csrf';
+import { getProduct } from '../../../features/products/db';
+
+export const prerender = false;
+
+const admin = requireAdmin(Astro);
+if (admin instanceof Response) return admin;
+
+const product = await getProduct(Astro.params.id!);
+if (!product) return Astro.redirect('/admin/productos');
+
+createCsrfToken(Astro.cookies, Astro.url.protocol === 'https:');
+---
+
+<AdminLayout title="Editar producto" active="/admin/productos">
+  <p class="mb-5">
+    <a href="/admin/productos" class="font-bold text-berry">← Productos</a>
+  </p>
+
+  <ProductForm product={product} />
+
+  <section class="mt-8">
+    <h2 class="mb-4 font-display text-2xl text-berry">Imágenes del producto</h2>
+    <ProductImageManager product={product} />
+  </section>
+</AdminLayout>

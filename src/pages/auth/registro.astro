@@ -1,5 +1,5 @@
 ---
-import SessionLayout from '../../layouts/SessionLayout.astro';
+import Layout from '../../layouts/Layout.astro';
 
 export const prerender = false;
 
@@ -8,7 +8,7 @@ if (Astro.locals.user) {
 }
 ---
 
-<SessionLayout title="Crear cuenta" description="Regístrate en Be & Ese.">
+<Layout title="Crear cuenta" description="Regístrate en Be & Ese.">
   <div class="mx-auto max-w-lg">
     <div class="rounded-[2rem] border border-berry/10 bg-white p-7 shadow-xl shadow-berry/5 sm:p-10">
       <div class="mb-8 text-center">
@@ -62,7 +62,7 @@ if (Astro.locals.user) {
       </p>
     </div>
   </div>
-</SessionLayout>
+</Layout>
 
 <script>
   const form = document.querySelector<HTMLFormElement>('#register-form');
