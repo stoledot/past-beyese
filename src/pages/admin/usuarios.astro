@@ -1,0 +1,57 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { requireAdmin } from '../../features/auth/permissions';
+
+export const prerender = false;
+
+const admin = await requireAdmin(Astro);
+
+if (admin instanceof Response) {
+  return admin;
+}
+---
+
+<AdminLayout title="Usuarios" active="/admin/usuarios">
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-[.2em] text-berry">Comunidad</p>
+      <h2 class="mt-2 font-display text-3xl text-berry sm:text-4xl">Usuarios</h2>
+      <p class="mt-2 text-sm text-ink/60">Consulta y administra las cuentas registradas.</p>
+    </div>
+  </div>
+
+  <section class="overflow-hidden rounded-2xl border border-berry/10 bg-white shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-berry/10 p-5 sm:p-6">
+      <div>
+        <h3 class="font-display text-xl text-berry">Directorio de usuarios</h3>
+        <p class="mt-1 text-xs text-ink/50">Listado de cuentas de clientes y administradores.</p>
+      </div>
+      <span class="rounded-full bg-pink/40 px-3 py-1.5 text-xs font-bold text-berry">Usuarios</span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[650px] text-left text-sm">
+        <thead class="bg-cream text-xs uppercase tracking-wider text-ink/50">
+          <tr>
+            <th class="px-6 py-4">Usuario</th>
+            <th class="px-6 py-4">Correo</th>
+            <th class="px-6 py-4">Rol</th>
+            <th class="px-6 py-4">Estado</th>
+            <th class="px-6 py-4">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td colspan="5" class="px-6 py-16 text-center">
+              <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-pink/30 text-2xl text-berry">♙</span>
+              <p class="mt-4 font-display text-xl text-berry">Conecta tu directorio de usuarios</p>
+              <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-ink/50">
+                Aquí aparecerán los usuarios registrados, su rol y su estado. Falta conectar la consulta de usuarios de D1.
+              </p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</AdminLayout>

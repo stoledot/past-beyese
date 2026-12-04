@@ -1,0 +1,46 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { requireAdmin } from '../../features/auth/permissions';
+
+export const prerender = false;
+
+const admin = await requireAdmin(Astro);
+
+if (admin instanceof Response) {
+  return admin;
+}
+---
+
+<AdminLayout title="Productos" active="/admin/productos">
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-[.2em] text-berry">Tu catálogo</p>
+      <h2 class="mt-2 font-display text-3xl text-berry sm:text-4xl">Productos</h2>
+      <p class="mt-2 text-sm text-ink/60">Organiza los productos de tu pastelería.</p>
+    </div>
+
+    <a href="/admin/productos/nuevo" class="inline-flex items-center gap-2 rounded-full bg-berry px-5 py-3 text-sm font-bold text-white shadow-lg shadow-berry/15 transition hover:bg-berry/90">
+      <span class="text-lg">+</span> Nuevo producto
+    </a>
+  </div>
+
+  <section class="overflow-hidden rounded-2xl border border-berry/10 bg-white shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-berry/10 p-5 sm:p-6">
+      <div>
+        <h3 class="font-display text-xl text-berry">Catálogo de productos</h3>
+        <p class="mt-1 text-xs text-ink/50">Productos disponibles en tu tienda.</p>
+      </div>
+      <a href="/catalogo" class="text-xs font-bold text-berry hover:underline">Ver catálogo público ↗</a>
+    </div>
+
+    <div class="p-6 sm:p-12">
+      <div class="mx-auto max-w-md text-center">
+        <span class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-pink/30 text-3xl text-berry">▧</span>
+        <h3 class="mt-5 font-display text-2xl text-berry">Tu catálogo comienza aquí</h3>
+        <p class="mt-2 text-sm leading-6 text-ink/55">
+          Aquí podrás consultar, crear, editar y desactivar productos. El listado debe conectarse a tus consultas de productos en D1.
+        </p>
+      </div>
+    </div>
+  </section>
+</AdminLayout>

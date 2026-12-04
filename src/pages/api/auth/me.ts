@@ -6,10 +6,24 @@ import {
   getSessionUser
 } from '../../../features/auth/session';
 
+import {
+  createCsrfToken
+} from '../../../features/auth/csrf';
+
 export const prerender = false;
 
-export const GET: APIRoute = async ({ cookies }) => {
+export const GET: APIRoute = async ({
+  cookies,
+  request
+}) => {
   try {
+    const secure = new URL(request.url).protocol === 'https:';
+
+    const csrfToken = createCsrfToken(
+      cookies,
+      secure
+    );
+
     const token = cookies.get(
       SESSION_COOKIE
     )?.value;
@@ -18,7 +32,8 @@ export const GET: APIRoute = async ({ cookies }) => {
       return new Response(
         JSON.stringify({
           success: false,
-          user: null
+          user: null,
+          csrfToken
         }),
         {
           status: 401,
@@ -40,7 +55,8 @@ export const GET: APIRoute = async ({ cookies }) => {
       return new Response(
         JSON.stringify({
           success: false,
-          user: null
+          user: null,
+          csrfToken
         }),
         {
           status: 401,
@@ -55,7 +71,8 @@ export const GET: APIRoute = async ({ cookies }) => {
     return new Response(
       JSON.stringify({
         success: true,
-        user
+        user,
+        csrfToken
       }),
       {
         status: 200,
@@ -72,11 +89,15 @@ export const GET: APIRoute = async ({ cookies }) => {
     return new Response(
       JSON.stringify({
         success: false,
+        user: null,
         error: 'Error interno del servidor'
       }),
       {
         status: 500,
-        headers: { 'Content-Type': 'application/json' }
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store'
+        }
       }
     );
   }

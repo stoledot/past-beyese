@@ -11,9 +11,10 @@ src/
 │       └── types.ts
 │
 ├── pages/
-│   ├── login.astro
-│   ├── registro.astro
-│   ├── recuperar-password.astro
+│   ├── auth/
+│   │   ├── login.astro
+│   │   ├── registro.astro
+│   │   ├── recuperar-password.astro
 │   │
 │   ├── cuenta/
 │   │   └── index.astro

@@ -1,14 +1,23 @@
 
 import type { APIRoute } from 'astro';
 
-import { destroySession } from '../../../features/auth/session';
-import { assertSameOrigin } from '../../../features/auth/permissions';
+import {
+  destroySession
+} from '../../../features/auth/session';
+
+import {
+  validateCsrf,
+  destroyCsrfToken
+} from '../../../features/auth/csrf';
 
 export const prerender = false;
 
-export const POST: APIRoute = async ({ request, cookies }) => {
+export const POST: APIRoute = async ({
+  request,
+  cookies
+}) => {
   try {
-    if (!assertSameOrigin(request)) {
+    if (!validateCsrf(request, cookies)) {
       return new Response(
         JSON.stringify({
           success: false,
@@ -16,12 +25,16 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         }),
         {
           status: 403,
-          headers: { 'Content-Type': 'application/json' }
+          headers: {
+            'Content-Type': 'application/json',
+            'Cache-Control': 'no-store'
+          }
         }
       );
     }
 
     await destroySession(cookies);
+    destroyCsrfToken(cookies);
 
     return new Response(
       JSON.stringify({
@@ -38,7 +51,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     );
 
   } catch (error) {
-    console.error('Logout endpoint error:', error);
+    console.error('Logout error:', error);
 
     return new Response(
       JSON.stringify({
@@ -47,7 +60,10 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       }),
       {
         status: 500,
-        headers: { 'Content-Type': 'application/json' }
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store'
+        }
       }
     );
   }

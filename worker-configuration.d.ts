@@ -14862,6 +14862,7 @@ declare namespace Cloudflare {
     // You can use `wrangler types` to generate the `Env` type automatically.
     interface Env {
         JWT_SECRET: string;
+        AUTH_RATE_LIMIT_SECRET: string;
         DB: D1Database;
     }
     // Project-specific parameters used to inform types.

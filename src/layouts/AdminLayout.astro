@@ -1,0 +1,236 @@
+---
+import '../styles/global.css';
+import { brand } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  active?: string;
+}
+
+const {
+  title = 'Panel de administración',
+  description = 'Administración de Be & Ese',
+  active = '/admin',
+} = Astro.props;
+
+const navItems = [
+  {
+    label: 'Resumen',
+    href: '/admin',
+    icon: '⌂',
+  },
+  {
+    label: 'Usuarios',
+    href: '/admin/usuarios',
+    icon: '♙',
+  },
+  {
+    label: 'Productos',
+    href: '/admin/productos',
+    icon: '▧',
+  },
+  {
+    label: 'Pedidos',
+    href: '/admin/pedidos',
+    icon: '▤',
+  },
+];
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#a33f60" />
+    <meta name="description" content={description} />
+
+    <title>{title} | Administración · {brand.name}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&family=Playfair+Display:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body class="min-h-screen bg-cream font-sans text-ink antialiased">
+    <div class="min-h-screen lg:grid lg:grid-cols-[260px_1fr]">
+
+      <!-- Sidebar -->
+      <aside
+        id="admin-sidebar"
+        class="fixed inset-y-0 left-0 z-[60] flex w-[260px] -translate-x-full flex-col bg-berry text-white shadow-2xl transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
+      >
+        <div class="flex h-[76px] items-center gap-3 border-b border-white/10 px-6">
+          <span class="grid h-11 w-11 place-items-center rounded-full bg-pink text-[10px] font-extrabold leading-tight text-ink">
+            Be<br />&amp; Ese
+          </span>
+
+          <div>
+            <p class="font-display text-xl leading-none">Be &amp; Ese</p>
+            <p class="mt-1 text-[10px] font-bold uppercase tracking-[.2em] text-pink">
+              Administración
+            </p>
+          </div>
+        </div>
+
+        <div class="px-5 pb-3 pt-8">
+          <p class="text-[10px] font-bold uppercase tracking-[.2em] text-white/45">
+            Menú principal
+          </p>
+        </div>
+
+        <nav class="flex-1 space-y-1 px-3" aria-label="Administración">
+          {navItems.map((item) => (
+            <a
+              href={item.href}
+              aria-current={active === item.href ? 'page' : undefined}
+              class:list={[
+                'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition',
+                active === item.href
+                  ? 'bg-pink text-ink shadow-lg shadow-black/10'
+                  : 'text-white/75 hover:bg-white/10 hover:text-white',
+              ]}
+            >
+              <span class="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-lg">
+                {item.icon}
+              </span>
+              {item.label}
+              {active === item.href && (
+                <span class="ml-auto h-2 w-2 rounded-full bg-berry"></span>
+              )}
+            </a>
+          ))}
+        </nav>
+
+        <div class="border-t border-white/10 p-4">
+          <a
+            href="/"
+            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
+          >
+            <span class="text-lg">↗</span>
+            Ver tienda
+          </a>
+
+          <button
+            id="logout-button"
+            type="button"
+            class="mt-1 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
+          >
+            <span class="text-lg">⇥</span>
+            Cerrar sesión
+          </button>
+        </div>
+      </aside>
+
+      <!-- Fondo móvil -->
+      <div
+        id="admin-backdrop"
+        class="pointer-events-none fixed inset-0 z-50 bg-ink/50 opacity-0 transition-opacity lg:hidden"
+      ></div>
+
+      <!-- Área principal -->
+      <div class="min-w-0">
+        <header class="sticky top-0 z-40 flex h-[76px] items-center justify-between border-b border-berry/10 bg-white/95 px-4 shadow-sm backdrop-blur sm:px-7">
+          <div class="flex items-center gap-3">
+            <button
+              id="admin-menu-button"
+              type="button"
+              class="grid h-10 w-10 place-items-center rounded-xl border border-berry/15 text-xl text-berry transition hover:bg-pink/30 lg:hidden"
+              aria-label="Abrir menú administrativo"
+              aria-expanded="false"
+              aria-controls="admin-sidebar"
+            >
+              ☰
+            </button>
+
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-[.18em] text-berry/60">
+                Be &amp; Ese / Administración
+              </p>
+              <h1 class="font-display text-xl text-berry sm:text-2xl">
+                {title}
+              </h1>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span class="hidden text-right sm:block">
+              <span class="block text-xs font-bold text-ink">Panel administrativo</span>
+              <span class="block text-[10px] text-ink/50">Be &amp; Ese</span>
+            </span>
+
+            <span class="grid h-10 w-10 place-items-center rounded-full bg-pink font-display text-lg text-berry">
+              B
+            </span>
+          </div>
+        </header>
+
+        <main class="min-h-[calc(100vh-76px)] px-4 py-7 sm:px-7 sm:py-9 lg:px-10">
+          <div class="mx-auto max-w-7xl">
+            <slot />
+          </div>
+        </main>
+
+        <footer class="border-t border-berry/10 bg-white px-5 py-5 text-center text-xs text-ink/45">
+          © {new Date().getFullYear()} Be &amp; Ese · Panel de administración
+        </footer>
+      </div>
+    </div>
+
+    <script>
+      const sidebar = document.querySelector<HTMLElement>('#admin-sidebar');
+      const backdrop = document.querySelector<HTMLElement>('#admin-backdrop');
+      const menuButton = document.querySelector<HTMLButtonElement>('#admin-menu-button');
+
+      const setMenuOpen = (open: boolean) => {
+        sidebar?.classList.toggle('-translate-x-full', !open);
+        backdrop?.classList.toggle('pointer-events-none', !open);
+        backdrop?.classList.toggle('opacity-0', !open);
+        menuButton?.setAttribute('aria-expanded', String(open));
+        document.body.classList.toggle('overflow-hidden', open);
+      };
+
+      menuButton?.addEventListener('click', () => {
+        const open = menuButton.getAttribute('aria-expanded') !== 'true';
+        setMenuOpen(open);
+      });
+
+      backdrop?.addEventListener('click', () => setMenuOpen(false));
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setMenuOpen(false);
+      });
+
+      document.querySelector<HTMLButtonElement>('#logout-button')?.addEventListener('click', async () => {
+        const csrfResponse = await fetch('/api/auth/me', {
+          credentials: 'same-origin',
+        });
+
+        const csrfData = await csrfResponse.json() as { csrfToken?: string };
+
+        if (!csrfData.csrfToken) {
+          window.location.href = '/auth/login';
+          return;
+        }
+
+        const response = await fetch('/api/auth/logout', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'X-CSRF-Token': csrfData.csrfToken,
+          },
+        });
+
+        if (response.ok) {
+          window.location.href = '/auth/login';
+        } else {
+          alert('No se pudo cerrar la sesión. Inténtalo de nuevo.');
+        }
+      });
+    </script>
+  </body>
+</html>

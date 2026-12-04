@@ -1,98 +1,85 @@
 
 import type { APIRoute } from 'astro';
 
-import { registerUser } from '../../../features/auth/auth';
-import { assertSameOrigin } from '../../../features/auth/permissions';
+import {
+  registerUser
+} from '../../../features/auth/auth';
+
+import {
+  validateCsrf
+} from '../../../features/auth/csrf';
 
 export const prerender = false;
 
-export const POST: APIRoute = async ({ request }) => {
+const json = (
+  data: unknown,
+  status = 200
+) => new Response(JSON.stringify(data), {
+  status,
+  headers: {
+    'Content-Type': 'application/json',
+    'Cache-Control': 'no-store'
+  }
+});
+
+export const POST: APIRoute = async ({
+  request,
+  cookies
+}) => {
   try {
-    if (!assertSameOrigin(request)) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          error: 'Solicitud no autorizada'
-        }),
-        {
-          status: 403,
-          headers: { 'Content-Type': 'application/json' }
-        }
-      );
+    if (!validateCsrf(request, cookies)) {
+      return json({
+        success: false,
+        error: 'Solicitud no autorizada'
+      }, 403);
     }
 
-    const body = await request.json();
-
-    const name = body?.name;
-    const email = body?.email;
-    const password = body?.password;
+    const body = await request.json() as {
+      name: string;
+      email: string;
+      password: string;
+    };
 
     if (
-      typeof name !== 'string' ||
-      typeof email !== 'string' ||
-      typeof password !== 'string' ||
-      name.length > 100 ||
-      email.length > 254 ||
-      password.length > 1024
+      !body ||
+      typeof body.name !== 'string' ||
+      typeof body.email !== 'string' ||
+      typeof body.password !== 'string' ||
+      body.name.length > 100 ||
+      body.email.length > 254 ||
+      body.password.length > 1024
     ) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          error: 'Datos inválidos'
-        }),
-        {
-          status: 400,
-          headers: { 'Content-Type': 'application/json' }
-        }
-      );
+      return json({
+        success: false,
+        error: 'Datos inválidos'
+      }, 400);
     }
 
     const result = await registerUser({
-      name,
-      email,
-      password
+      name: body.name,
+      email: body.email,
+      password: body.password
     });
 
     if (!result.success) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          error: result.error
-        }),
-        {
-          status: 400,
-          headers: { 'Content-Type': 'application/json' }
-        }
-      );
+      return json({
+        success: false,
+        error: result.error
+      }, 400);
     }
 
-    return new Response(
-      JSON.stringify({
-        success: true,
-        message: 'Cuenta creada correctamente',
-        user: result.user
-      }),
-      {
-        status: 201,
-        headers: {
-          'Content-Type': 'application/json',
-          'Cache-Control': 'no-store'
-        }
-      }
-    );
+    return json({
+      success: true,
+      message: 'Cuenta creada correctamente',
+      user: result.user
+    }, 201);
 
   } catch (error) {
-    console.error('Register endpoint error:', error);
+    console.error('Register error:', error);
 
-    return new Response(
-      JSON.stringify({
-        success: false,
-        error: 'Error interno del servidor'
-      }),
-      {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' }
-      }
-    );
+    return json({
+      success: false,
+      error: 'Error interno del servidor'
+    }, 500);
   }
 };

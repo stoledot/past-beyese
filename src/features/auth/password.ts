@@ -21,14 +21,23 @@ function fromBase64(value: string): Uint8Array {
   );
 }
 
+
 async function deriveHash(
   password: string,
   salt: Uint8Array,
   iterations: number
 ): Promise<Uint8Array> {
+  const passwordBytes = new TextEncoder().encode(password);
+
+  const passwordBuffer = new ArrayBuffer(passwordBytes.byteLength);
+  new Uint8Array(passwordBuffer).set(passwordBytes);
+
+  const saltBuffer = new ArrayBuffer(salt.byteLength);
+  new Uint8Array(saltBuffer).set(salt);
+
   const key = await crypto.subtle.importKey(
     'raw',
-    new TextEncoder().encode(password),
+    passwordBuffer,
     'PBKDF2',
     false,
     ['deriveBits']
@@ -37,7 +46,7 @@ async function deriveHash(
   const bits = await crypto.subtle.deriveBits(
     {
       name: 'PBKDF2',
-      salt,
+      salt: saltBuffer,
       iterations,
       hash: 'SHA-256'
     },
@@ -47,6 +56,8 @@ async function deriveHash(
 
   return new Uint8Array(bits);
 }
+
+
 
 export async function hashPassword(
   password: string
