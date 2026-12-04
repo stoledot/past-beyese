@@ -1,5 +1,5 @@
 
-const ITERATIONS = 600_000;
+const ITERATIONS = 100_000;
 const KEY_LENGTH = 256;
 
 function toBase64(bytes: Uint8Array): string {
@@ -62,29 +62,35 @@ async function deriveHash(
 export async function hashPassword(
   password: string
 ): Promise<string> {
-  if (password.length < 12) {
-    throw new Error(
-      'La contraseña debe tener al menos 12 caracteres'
+  try {
+    if (password.length < 12) {
+      throw new Error(
+        'La contraseña debe tener al menos 12 caracteres'
+      );   
+    }
+
+    const salt = crypto.getRandomValues(
+      new Uint8Array(16)
     );
+
+    const hash = await deriveHash(
+      password,
+      salt,
+      ITERATIONS
+    );
+
+    return [
+      'pbkdf2',
+      'sha256',
+      ITERATIONS,
+      toBase64(salt),
+      toBase64(hash)
+    ].join('$');
+  } catch {
+    throw new Error('Error al procesar la contraseña');
   }
 
-  const salt = crypto.getRandomValues(
-    new Uint8Array(16)
-  );
-
-  const hash = await deriveHash(
-    password,
-    salt,
-    ITERATIONS
-  );
-
-  return [
-    'pbkdf2',
-    'sha256',
-    ITERATIONS,
-    toBase64(salt),
-    toBase64(hash)
-  ].join('$');
+  
 }
 
 export async function verifyPassword(
