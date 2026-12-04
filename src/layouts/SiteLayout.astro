@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+import { brand, navItems } from '../data/site';
+const { title = 'Pastelería artesanal', description = 'Pasteles y antojos hechos con cariño.', active = '' } = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#a33f60" />
+    <meta name="description" content={description} />
+    <title>{title} | {brand.name}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body class="min-h-screen bg-cream text-ink antialiased">
+    <header class="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-berry text-white shadow-lg shadow-berry/10">
+      <div class="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8">
+        <a href="/" class="flex items-center gap-3" aria-label={`${brand.name}, inicio`}>
+          <span class="brand-mark grid h-12 w-12 place-items-center rounded-full bg-pink text-[11px] font-extrabold text-ink">Be<br />&amp; Ese</span>
+          <span><span class="block font-display text-xl leading-none sm:text-2xl">Be &amp; Ese</span><span class="mt-1 block text-[10px] font-bold uppercase tracking-[.22em] text-pink">pastelería de casa</span></span>
+        </a>
+        <div class="flex items-center gap-3">
+          <a class="hidden rounded-full border border-white/30 px-4 py-2 text-xs font-bold transition hover:bg-white hover:text-berry sm:inline-flex" href="/catalogo">Ver catálogo</a>
+          <button id="menu-button" class="group grid h-11 w-11 place-items-center rounded-full border border-white/30 transition hover:bg-white/10" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-menu">
+            <span class="sr-only">Menú</span><span class="hamburger"><i></i><i></i><i></i></span>
+          </button>
+        </div>
+      </div>
+      <div id="menu-backdrop" class="pointer-events-none fixed inset-0 top-[76px] bg-ink/40 opacity-0 transition-opacity"></div>
+      <nav id="site-menu" class="menu-panel fixed right-0 top-[76px] h-[calc(100dvh-76px)] w-full max-w-md translate-x-full overflow-y-auto bg-cream px-6 py-8 text-ink shadow-2xl transition-transform duration-300 sm:px-9" aria-label="Menú principal" aria-hidden="true">
+        <div class="mb-7 flex items-end justify-between border-b border-berry/15 pb-5"><div><p class="text-xs font-bold uppercase tracking-[.2em] text-berry">Pasa, estás en casa</p><h2 class="mt-1 font-display text-3xl">¿Qué se te antoja?</h2></div><span class="text-3xl">✳</span></div>
+        <ul class="space-y-1">
+          {navItems.map((item, i) => <li><a href={item.href} class:list={["menu-link group flex items-center gap-4 rounded-2xl px-3 py-3 transition hover:bg-pink/40", active === item.href && "bg-pink/40"]}><span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white font-display text-lg text-berry">{String(i + 1).padStart(2, '0')}</span><span class="min-w-0"><span class="block font-bold leading-tight">{item.label}</span><span class="mt-1 block text-xs text-ink/60">{item.note}</span></span><span class="ml-auto text-xl text-berry transition group-hover:translate-x-1">↗</span></a></li>)}
+        </ul>
+        <a class="mt-7 flex items-center justify-between rounded-2xl bg-teal px-5 py-4 text-white transition hover:bg-teal-dark" href={`https://wa.me/${brand.whatsapp}`} target="_blank" rel="noreferrer"><span><span class="block text-xs uppercase tracking-widest text-white/70">Pedidos directos</span><span class="mt-1 block font-bold">{brand.phone}</span></span><span class="text-2xl">☏</span></a>
+        <p class="mt-6 text-center text-xs text-ink/50">Hecho despacito y con mucho cariño ♡</p>
+      </nav>
+    </header>
+    <main class="pt-[76px]"><slot /></main>
+    <footer class="bg-berry px-5 py-10 text-white sm:px-8"><div class="mx-auto flex max-w-7xl flex-col gap-6 sm:flex-row sm:items-end sm:justify-between"><div><p class="font-display text-2xl">Be &amp; Ese</p><p class="mt-1 text-sm text-white/65">Un pedacito dulce para compartir.</p></div><div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/75"><a href="/catalogo" class="hover:text-pink">Catálogo</a><a href="/contacto" class="hover:text-pink">Contacto</a><a href="/politicas" class="hover:text-pink">Políticas</a><a href="/terminos" class="hover:text-pink">Términos</a></div><p class="text-xs text-white/50">© {new Date().getFullYear()} Be &amp; Ese</p></div></footer>
+    <script>
+      const button = document.querySelector<HTMLButtonElement>('#menu-button');
+      const menu = document.querySelector<HTMLElement>('#site-menu');
+      const backdrop = document.querySelector<HTMLElement>('#menu-backdrop');
+      const setOpen = (open: boolean) => {
+        button?.setAttribute('aria-expanded', String(open));
+        button?.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+        menu?.setAttribute('aria-hidden', String(!open));
+        menu?.classList.toggle('translate-x-full', !open);
+        backdrop?.classList.toggle('pointer-events-none', !open);
+        backdrop?.classList.toggle('opacity-0', !open);
+        document.body.classList.toggle('overflow-hidden', open);
+      };
+      button?.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+      backdrop?.addEventListener('click', () => setOpen(false));
+      menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)));
+      document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setOpen(false); });
+    </script>
+  </body>
+</html>

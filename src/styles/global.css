@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --color-berry: #a33f60;
+  --color-berry-dark: #84334e;
+  --color-pink: #f7b9c5;
+  --color-cream: #fff8df;
+  --color-ink: #30222a;
+  --color-teal: #247d87;
+  --color-teal-dark: #1b6670;
+  --font-display: "Fredoka", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-body); }
+.font-display { font-family: var(--font-display); }
+.brand-mark { font-family: "Playfair Display", serif; font-size: 10px; line-height: .95; text-align: center; }
+.hamburger { display:flex; width:18px; flex-direction:column; gap:4px; }
+.hamburger i { display:block; height:2px; width:100%; border-radius:9px; background:currentColor; transition:transform .2s,opacity .2s; }
+button[aria-expanded="true"] .hamburger i:first-child { transform:translateY(6px) rotate(45deg); }
+button[aria-expanded="true"] .hamburger i:nth-child(2) { opacity:0; }
+button[aria-expanded="true"] .hamburger i:last-child { transform:translateY(-6px) rotate(-45deg); }
+.hand-drawn { position:relative; }
+.hand-drawn::after { content:""; position:absolute; inset:12px; border:1px solid rgba(255,255,255,.38); border-radius:46% 54% 52% 48% / 52% 46% 54% 48%; pointer-events:none; }
+.paper-card { box-shadow: 8px 9px 0 rgba(163,63,96,.12); }
+.phrase-cloud { isolation:isolate; }
+.phrase-cloud__phrase { z-index:1; position:absolute; display:block; width:max-content; max-width:min(75vw,22rem); padding:.38em .72em; border-radius:999px; font-family:var(--font-display); font-weight:700; line-height:1.05; text-align:center; white-space:normal; opacity:0; box-shadow:0 8px 24px rgba(34,18,26,.2); will-change:transform,left,top; }
+.phrase-cloud__flight-layer { position:fixed; inset:0; z-index:40; overflow:visible; pointer-events:none; }
+.phrase-cloud__pink { background:#f7b9c5; color:#84334e; }
+.phrase-cloud__cream { background:#fff8df; color:#a33f60; }
+.phrase-cloud__teal { background:#247d87; color:#fff8df; }
+@media (prefers-reduced-motion: reduce) { .phrase-cloud__phrase { will-change:auto; } }

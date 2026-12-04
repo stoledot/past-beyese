@@ -10,14 +10,18 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "generate-types": "wrangler types"
+    "generate-types": "wrangler types",
+    "deploy:preview": "cross-env CLOUDFLARE_ENV=preview astro build && wrangler deploy --env preview",
+    "deploy:prod": "cross-env CLOUDFLARE_ENV=production astro build && wrangler deploy --env production",
+    "db:dev": "wrangler d1 migrations apply mi-proyecto-dev --local",
+    "db:preview": "wrangler d1 migrations apply mi-proyecto-preview --env preview --remote",
+    "db:prod": "wrangler d1 migrations apply mi-proyecto-prod --env production --remote"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",
     "astro": "^7.4.13"
   },
   "devDependencies": {
-    "cross-env": "^10.1.0",
     "wrangler": "^4.169.1"
   }
 }

@@ -1,0 +1,32 @@
+---
+import '../styles/global.css';
+import { brand, navItems } from '../data/site';
+const { title = 'Pastelería artesanal', description = 'Pasteles y antojos hechos con cariño.', active = '' } = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#a33f60" />
+    <meta name="description" content={description} />
+    <title>{title} | {brand.name}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body class="min-h-screen bg-cream text-ink antialiased">
+    <header class="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-berry text-white shadow-lg shadow-berry/10">
+      <div class="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8">
+        <a href="/" class="flex items-center gap-3" aria-label={`${brand.name}, inicio`}>
+          <span class="brand-mark grid h-12 w-12 place-items-center rounded-full bg-pink text-[11px] font-extrabold text-ink">Be<br />&amp; Ese</span>
+          <span><span class="block font-display text-xl leading-none sm:text-2xl">Be &amp; Ese</span><span class="mt-1 block text-[10px] font-bold uppercase tracking-[.22em] text-pink">pastelería de casa</span></span>
+        </a>
+        
+      </div>
+      <div id="menu-backdrop" class="pointer-events-none fixed inset-0 top-[76px] bg-ink/40 opacity-0 transition-opacity"></div>
+    </header>
+    <main class="pt-[76px]"><slot /></main>
+    
+  </body>
+</html>
