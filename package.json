@@ -15,7 +15,9 @@
     "deploy:prod": "cross-env CLOUDFLARE_ENV=production astro build && wrangler deploy --env production",
     "db:dev": "wrangler d1 migrations apply mi-proyecto-dev --local",
     "db:preview": "wrangler d1 migrations apply mi-proyecto-preview --env preview --remote",
-    "db:prod": "wrangler d1 migrations apply mi-proyecto-prod --env production --remote"
+    "db:prod": "wrangler d1 migrations apply mi-proyecto-prod --env production --remote",
+    "db:migrate": "npx wrangler d1 migrations apply past-beyese-dev --local",
+    "db:migrate:remote": "wrangler d1 migrations apply past-beyese-prod --remote"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",

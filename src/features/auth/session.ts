@@ -56,7 +56,7 @@ export async function createSession(
 
   await env.DB.prepare(`
     INSERT INTO sessions (
-      id,
+      token,
       user_id,
       expires_at,
       created_at
@@ -87,13 +87,14 @@ export async function getSessionUser(
       s.id AS session_id,
       s.user_id,
       s.expires_at,
+      s.token AS session_token,
       u.name,
       u.email,
       u.role,
       u.status
     FROM sessions s
     INNER JOIN users u ON u.id = s.user_id
-    WHERE s.id = ?
+    WHERE s.token = ?
       AND s.expires_at > ?
       AND u.status = 'active'
     LIMIT 1
@@ -122,7 +123,7 @@ export async function destroySession(
 
     await env.DB.prepare(`
       DELETE FROM sessions
-      WHERE id = ?
+      WHERE token = ?
     `)
       .bind(tokenHash)
       .run();
@@ -131,4 +132,15 @@ export async function destroySession(
   cookies.delete(SESSION_COOKIE, {
     path: '/'
   });
+}
+
+
+export async function getUserFromSession(
+  context: any
+): Promise<AuthUser | null> {
+  const token = context.cookies.get('session_id')?.value;
+
+  if (!token) return null;
+
+  return getSessionUser(token);
 }
