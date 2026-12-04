@@ -19,9 +19,11 @@
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",
-    "astro": "^7.4.13"
+    "astro": "^7.4.13",
+    "jose": "^6.2.19"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261202.1",
     "@tailwindcss/vite": "^4.3.5",
     "tailwindcss": "^4.3.5",
     "wrangler": "^4.169.1"
