@@ -1,3 +1,5 @@
+//src/data/site.ts - Contiene la información de la marca, navegación y productos del sitio web.
+
 export const brand = {
   name: 'Be & Ese',
   phone: '33 2965 6607',
@@ -7,8 +9,8 @@ export const brand = {
 };
 
 export const navItems = [
-  { label: 'Catálogo', href: '/catalogo', note: 'Pasteles, panqués y antojos' },
-  { label: 'Otras cosas que hacemos', href: '/otras-cosas', note: 'Detalles para celebrar' },
+  { label: 'Catálogo', href: '/tienda', note: 'Pasteles, panqués y antojos' },
+  //{ label: 'Otras cosas que hacemos', href: '/otras-cosas', note: 'Detalles para celebrar' },
   { label: 'Quiénes somos', href: '/nosotros', note: 'Una historia hecha en casa' },
   { label: 'Redes y contacto', href: '/contacto', note: 'Sigamos en contacto' },
   { label: 'Haz tu pedido por WhatsApp', href: '/pedido', note: 'Cuéntanos qué se te antoja' },
