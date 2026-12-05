@@ -12,10 +12,16 @@ const frases = [
   'pequeñas alegrías',
   'sabor a hogar',
   'con mucho amor',
+  'ingredientes ultra ricos',
+  'saborea lo bueno',
+  'lo mejor que has probado',
+  'momentos únicos',
+  'para compartir'
 ];
 ---
 
 <div
+  id="phrases-cloud-container"
   class="phrase-cloud relative min-h-[480px] w-full overflow-hidden sm:min-h-[560px] lg:min-h-[650px]"
   data-phrase-cloud
   aria-label="Frases dulces de Be & Ese"
@@ -76,151 +82,162 @@ const frases = [
 
   const random = (max: number) => Math.random() * max;
 
-  clouds.forEach((cloud) => {
-    cloud.dataset.ready = 'true';
+  function initClouds(clouds: NodeListOf<HTMLElement>) {
+    clouds.forEach((cloud) => {
+      cloud.dataset.ready = 'true';
 
-    const phrases = Array.from(
-      cloud.querySelectorAll<HTMLElement>('[data-phrase]')
-    );
-
-    const reducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-
-    // Preparación visual
-    phrases.forEach((phrase) => {
-      phrase.style.fontSize =
-        `${sizes[Math.floor(random(sizes.length))]}px`;
-
-      phrase.classList.add(
-        colors[Math.floor(random(colors.length))]
+      const phrases = Array.from(
+        cloud.querySelectorAll<HTMLElement>('[data-phrase]')
       );
 
-      phrase.style.left = '0px';
-      phrase.style.top = '0px';
-      phrase.style.opacity = '0';
-      phrase.style.willChange = 'transform, opacity';
-    });
+      const reducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
 
-    const arrange = () => {
-      const width = cloud.clientWidth;
-      const height = cloud.clientHeight;
+      // Preparación visual
+      phrases.forEach((phrase) => {
+        phrase.style.fontSize =
+          `${sizes[Math.floor(random(sizes.length))]}px`;
 
-      if (!width || !height) return;
+        phrase.classList.add(
+          colors[Math.floor(random(colors.length))]
+        );
 
-      // Coordenadas relativas exclusivamente al contenedor.
-      const getPosition = (phrase: HTMLElement) => {
-        const maxX = Math.max(0, width - phrase.offsetWidth);
-        const maxY = Math.max(0, height - phrase.offsetHeight);
-
-        return {
-          x: random(maxX),
-          y: random(maxY),
-          angle: random(34) - 17,
-        };
-      };
-
-      // Posiciones iniciales.
-      const initialPositions = phrases.map((phrase) => ({
-        ...getPosition(phrase),
-        scale: 0.65 + random(0.2),
-      }));
-
-      // Posiciones finales.
-      const finalPositions = phrases.map((phrase) => ({
-        ...getPosition(phrase),
-        scale: 1,
-      }));
-
-      phrases.forEach((phrase, index) => {
-        const pos = initialPositions[index];
-
-        phrase.style.transform = `
-          translate(${pos.x}px, ${pos.y}px)
-          rotate(${pos.angle}deg)
-          scale(${pos.scale})
-        `;
+        phrase.style.left = '0px';
+        phrase.style.top = '0px';
+        phrase.style.opacity = '0';
+        phrase.style.willChange = 'transform, opacity';
       });
 
-      // Sin animación cuando el usuario lo solicita.
-      if (reducedMotion) {
+      const arrange = () => {
+        const width = cloud.clientWidth;
+        const height = cloud.clientHeight;
+
+        if (!width || !height) return;
+
+        // Coordenadas relativas exclusivamente al contenedor.
+        const getPosition = (phrase: HTMLElement) => {
+          const maxX = Math.max(0, width - phrase.offsetWidth);
+          const maxY = Math.max(0, height - phrase.offsetHeight);
+
+          return {
+            x: random(maxX),
+            y: random(maxY),
+            angle: random(34) - 17,
+          };
+        };
+
+        // Posiciones iniciales.
+        const initialPositions = phrases.map((phrase) => ({
+          ...getPosition(phrase),
+          scale: 0.65 + random(0.2),
+        }));
+
+        // Posiciones finales.
+        const finalPositions = phrases.map((phrase) => ({
+          ...getPosition(phrase),
+          scale: 1,
+        }));
+
         phrases.forEach((phrase, index) => {
-          const pos = finalPositions[index];
+          const pos = initialPositions[index];
 
           phrase.style.transform = `
             translate(${pos.x}px, ${pos.y}px)
             rotate(${pos.angle}deg)
-            scale(1)
+            scale(${pos.scale})
           `;
-
-          phrase.style.opacity = '1';
-          phrase.style.willChange = 'auto';
         });
 
-        return;
-      }
-
-      // Fase 1: aparición.
-      requestAnimationFrame(() => {
-        phrases.forEach((phrase) => {
-          phrase.style.transition = 'opacity .35s ease';
-          phrase.style.opacity = '1';
-        });
-
-        // Fase 2: desplazamiento aleatorio.
-        window.setTimeout(() => {
-          phrases.forEach((phrase) => {
-            const pos = getPosition(phrase);
-
-            phrase.style.transition =
-              'transform .65s cubic-bezier(.2,.75,.25,1)';
+        // Sin animación cuando el usuario lo solicita.
+        if (reducedMotion) {
+          phrases.forEach((phrase, index) => {
+            const pos = finalPositions[index];
 
             phrase.style.transform = `
               translate(${pos.x}px, ${pos.y}px)
               rotate(${pos.angle}deg)
-              scale(.85)
+              scale(1)
             `;
+
+            phrase.style.opacity = '1';
+            phrase.style.willChange = 'auto';
           });
 
-          // Fase 3: acomodación definitiva.
+          return;
+        }
+
+        // Fase 1: aparición.
+        requestAnimationFrame(() => {
+          phrases.forEach((phrase) => {
+            phrase.style.transition = 'opacity .35s ease';
+            phrase.style.opacity = '1';
+          });
+
+          // Fase 2: desplazamiento aleatorio.
           window.setTimeout(() => {
-            phrases.forEach((phrase, index) => {
-              const pos = finalPositions[index];
+            phrases.forEach((phrase) => {
+              const pos = getPosition(phrase);
 
               phrase.style.transition =
-                'transform .85s cubic-bezier(.2,.75,.25,1)';
+                'transform .65s cubic-bezier(.2,.75,.25,1)';
 
               phrase.style.transform = `
                 translate(${pos.x}px, ${pos.y}px)
                 rotate(${pos.angle}deg)
-                scale(1)
+                scale(.85)
               `;
             });
 
-            // Liberar recursos de animación.
+            // Fase 3: acomodación definitiva.
             window.setTimeout(() => {
-              phrases.forEach((phrase) => {
-                phrase.style.willChange = 'auto';
+              phrases.forEach((phrase, index) => {
+                const pos = finalPositions[index];
+
+                phrase.style.transition =
+                  'transform .85s cubic-bezier(.2,.75,.25,1)';
+
+                phrase.style.transform = `
+                  translate(${pos.x}px, ${pos.y}px)
+                  rotate(${pos.angle}deg)
+                  scale(1)
+                `;
               });
-            }, 900);
 
-          }, 700);
+              // Liberar recursos de animación.
+              window.setTimeout(() => {
+                phrases.forEach((phrase) => {
+                  phrase.style.willChange = 'auto';
+                });
+              }, 900);
 
-        }, 350);
-      });
-    };
+            }, 700);
 
-    // Animar únicamente cuando la sección sea visible.
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          observer.disconnect();
-          arrange();
-        }
-      },
-      { threshold: 0.2 }
-    );
+          }, 350);
+        });
+      };
 
-    observer.observe(cloud);
+      // Animar únicamente cuando la sección sea visible.
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            observer.disconnect();
+            arrange();
+          }
+        },
+        { threshold: 0.2 }
+      );
+
+      observer.observe(cloud);
+      
+      
+    });
+  }
+
+  initClouds(clouds);
+  const containerClouds = document.querySelector('#phrases-cloud-container');
+  containerClouds?.addEventListener("click", () => {
+    initClouds(clouds);
   });
+  
 </script>

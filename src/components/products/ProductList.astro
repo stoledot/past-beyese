@@ -14,12 +14,13 @@ interface Props {
 }
 
 const {
-  limit = 4,
+  limit = 30,
   eyebrow = 'Lo más querido',
   title = 'Favoritos de la casa',
   href = '/tienda',
   linkLabel = 'Ver toda la tienda ↗',
 } = Astro.props;
+
 const safeLimit = Math.max(1, Math.min(24, Math.floor(Number(limit) || 4)));
 const products = (await listProducts(true)).slice(0, safeLimit);
 const featured: Product[] = await Promise.all(products.map(async (product) => {
