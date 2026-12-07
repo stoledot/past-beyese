@@ -69,16 +69,19 @@ const whatsappUrl = `https://wa.me/${brand.whatsapp}?text=${encodeURIComponent(m
           )
         }
 
-        <div class="mt-7">
-          <p class="text-sm font-semibold text-ink/50">
-            Precio
-          </p>
+        {
+          product.price_cents > 0 &&
+          <div class="mt-7">
+            <p class="text-sm font-semibold text-ink/50">
+              Precio
+            </p>
 
-          <p class="mt-1 text-3xl font-extrabold text-teal">
-            {precio}
-          </p>
-        </div>
-
+            <p class="mt-1 text-3xl font-extrabold text-teal">
+              {precio}
+            </p>
+          </div>
+        }
+        
         {
           product.description && (
             <div class="mt-7 border-t border-berry/10 pt-6">

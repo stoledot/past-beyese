@@ -42,19 +42,24 @@ const cover = product.images?.find((i) => i.is_cover)?.object_key ?? product.cov
         <h2 class="font-display text-xl leading-tight text-berry transition-colors group-hover:text-teal sm:text-2xl">
           {product.name}
         </h2>
-        <span class="mt-0.5 inline-flex shrink-0 items-baseline gap-1 rounded-full bg-teal px-3 py-1 text-sm font-bold text-white shadow-xs">
-            <span>
-            {new Intl.NumberFormat('es-MX', {
+        {
+          product.price_cents > 0 &&
+
+          <span class="mt-0.5 inline-flex shrink-0 items-baseline gap-1 rounded-full bg-teal px-3 py-1 text-sm font-bold text-white shadow-xs">    
+            <span class="text-sm font-medium text-white">
+              {new Intl.NumberFormat('es-MX', {
                 style: 'currency',
                 currency: product.currency || 'MXN',
                 maximumFractionDigits: 0,
-            }).format(product.price_cents / 100)}
+              }).format(product.price_cents / 100)}
             </span>
-
-          <span class="text-[0.65rem] font-medium tracking-wider opacity-90">
-            {(product.currency || 'MXN').toUpperCase()}
+        
+            <span class="text-[0.65rem] font-medium tracking-wider opacity-90">
+              {(product.currency || 'MXN').toUpperCase()}
+            </span>
           </span>
-        </span>
+        }
+        
       </div>
 
       {/* Subtítulo */}
