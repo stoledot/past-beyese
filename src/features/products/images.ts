@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import type { ProductImage } from './types';
 
-const MAX = 8 * 1024 * 1024;
+const MAX = 20 * 1024 * 1024;
 const TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
 
 export function imageUrl(key: string) {

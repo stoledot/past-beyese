@@ -1,6 +1,67 @@
 ---
-import type { Product } from '../../features/products/types'; import { imageUrl } from '../../features/products/images';
-const { product }=Astro.props as {product:Product}; const imgs=product.images??[]; const featured=imgs.find(i=>i.is_cover)??imgs[0];
+import type { Product } from '../../features/products/types'; 
+import { imageUrl } from '../../features/products/images';
+
+const { product } = Astro.props as { product: Product }; 
+const imgs = product.images ?? []; 
+const featured = imgs.find(i => i.is_cover) ?? imgs[0];
 ---
-<section class="space-y-3"><div class="aspect-square overflow-hidden rounded-2xl bg-cream"><img id="product-main-image" src={featured?imageUrl(featured.object_key):''} alt={featured?.alt_text??product.name} class="h-full w-full object-cover" /></div><div class="grid grid-cols-5 gap-2">{imgs.map((img,i)=><button type="button" data-src={imageUrl(img.object_key)} data-alt={img.alt_text??product.name} class:list={['aspect-square overflow-hidden rounded-xl border-2',img.id===featured?.id?'border-berry':'border-transparent']} aria-label={`Ver imagen ${i+1}`}><img src={imageUrl(img.object_key)} alt="" class="h-full w-full object-cover" loading="lazy"/></button>)}</div></section>
-<script>document.querySelectorAll<HTMLButtonElement>('[data-src]').forEach(b=>b.addEventListener('click',()=>{const img=document.querySelector<HTMLImageElement>('#product-main-image');if(img){img.src=b.dataset.src??'';img.alt=b.dataset.alt??'';}}));</script>
+
+<section class="space-y-3" data-product-gallery>
+  <div class="aspect-square overflow-hidden rounded-2xl bg-cream">
+    <img 
+      id="product-main-image" 
+      src={featured ? imageUrl(featured.object_key) : ''} 
+      alt={featured?.alt_text ?? product.name} 
+      class="h-full w-full object-cover" 
+    />
+  </div>
+
+  <div class="grid grid-cols-5 gap-2">
+    {imgs.map((img, i) => (
+      <button 
+        type="button" 
+        data-thumb-btn
+        data-src={imageUrl(img.object_key)} 
+        data-alt={img.alt_text ?? product.name} 
+        class:list={[
+          'aspect-square overflow-hidden rounded-xl border-2 cursor-pointer transition-colors',
+          img.id === featured?.id ? 'border-berry' : 'border-transparent'
+        ]} 
+        aria-label={`Ver imagen ${i + 1}`}
+      >
+        <img 
+          src={imageUrl(img.object_key)} 
+          alt="" 
+          class="h-full w-full object-cover pointer-events-none" 
+          loading="lazy"
+        />
+      </button>
+    ))}
+  </div>
+</section>
+
+<script>
+  // Delegación de eventos en el documento: funciona siempre, incluso con ClientRouter / ViewTransitions
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement | null;
+    const btn = target?.closest<HTMLButtonElement>('[data-thumb-btn]');
+    if (!btn) return;
+
+    const gallery = btn.closest('[data-product-gallery]');
+    const mainImg = gallery?.querySelector<HTMLImageElement>('#product-main-image');
+
+    if (mainImg && btn.dataset.src) {
+      mainImg.src = btn.dataset.src;
+      mainImg.alt = btn.dataset.alt ?? '';
+    }
+
+    // Actualizar el borde activo en las miniaturas
+    gallery?.querySelectorAll('[data-thumb-btn]').forEach((b) => {
+      b.classList.remove('border-berry');
+      b.classList.add('border-transparent');
+    });
+    btn.classList.remove('border-transparent');
+    btn.classList.add('border-berry');
+  });
+</script>

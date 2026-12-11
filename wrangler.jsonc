@@ -26,8 +26,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "past-beyese-dev",
-      "database_id": "09af7823-162a-4645-b122-267b3c601427",
+      "database_name": "past-beyese-prod",
+      "database_id": "a8563f23-465c-4869-a640-44815a9f85e6",
       "migrations_dir": "migrations"
     }
   ],

@@ -2,5 +2,23 @@
 import type { Product } from '../../features/products/types'; import { imageUrl } from '../../features/products/images'; import ProductImageUploader from './ProductImageUploader.astro';
 const { product }=Astro.props as {product:Product};
 ---
-<div class="space-y-5"><ProductImageUploader productId={product.id}/><div class="grid gap-4 sm:grid-cols-2">{(product.images??[]).map(img=><article class="overflow-hidden rounded-xl border border-berry/10 bg-white"><img src={imageUrl(img.object_key)} alt={img.alt_text??product.name} class="aspect-video w-full object-cover"/><div class="flex flex-wrap items-center justify-between gap-3 p-3"><label class="text-xs">Orden <input data-position data-id={img.id} type="number" min="0" value={img.position} class="w-16 rounded border p-1"/></label><div class="flex gap-2"><button data-image-action="cover" data-id={img.id} class="text-xs text-teal">{img.is_cover?'Portada':'Hacer portada'}</button><button data-image-action="delete" data-id={img.id} class="text-xs text-red-700">Eliminar</button></div></div></article>)}</div></div>
-<script>import { csrfHeaders } from '../../features/products/client';const update=async(imageId:number,action:string,position?:number)=>{const product=document.querySelector('[data-product-id]')?.getAttribute('data-product-id');const r=await fetch(`/api/admin/products/${product}/images`,{method:'PATCH',headers:{...csrfHeaders(),'Content-Type':'application/json'},body:JSON.stringify({imageId,action,position})});if(r.ok)location.reload();else alert('No se pudo actualizar la imagen');};document.querySelectorAll<HTMLButtonElement>('[data-image-action]').forEach(b=>b.addEventListener('click',async()=>{if(b.dataset.imageAction==='delete'&&!confirm('¿Eliminar esta imagen?'))return;await update(Number(b.dataset.id),b.dataset.imageAction??'');}));document.querySelectorAll<HTMLInputElement>('[data-position]').forEach(i=>i.addEventListener('change',()=>update(Number(i.dataset.id),'move',Number(i.value))));</script>
+<div class="space-y-5"><ProductImageUploader productId={product.id}/>
+    <div class="grid gap-4 sm:grid-cols-2">
+        {(product.images??[]).map(img=>
+            <article class="overflow-hidden rounded-xl border border-berry/10 bg-white">
+                <img src={imageUrl(img.object_key)} alt={img.alt_text??product.name} class="aspect-video w-full object-cover"/>
+                <div class="flex flex-wrap items-center justify-between gap-3 p-3">
+                    <label class="text-xs">
+                        Orden 
+                        <input data-position data-id={img.id} type="number" min="0" value={img.position} class="w-16 rounded border p-1"/>
+                    </label>
+                    <div class="flex gap-2">
+                        <button data-image-action="cover" data-id={img.id} class="text-xs text-teal">
+                            {img.is_cover?'Portada':'Hacer portada'}
+                        </button>
+                        <button data-image-action="delete" data-id={img.id} class="text-xs text-red-700">Eliminar</button>
+                    </div></div></article>)}
+                </div>
+            </div>
+<script>import { csrfHeaders } from '../../features/products/client';
+const update=async(imageId:number,action:string,position?:number)=>{const product=document.querySelector('[data-product-id]')?.getAttribute('data-product-id');const r=await fetch(`/api/admin/products/${product}/images`,{method:'PATCH',headers:{...csrfHeaders(),'Content-Type':'application/json'},body:JSON.stringify({imageId,action,position})});if(r.ok)location.reload();else alert('No se pudo actualizar la imagen');};document.querySelectorAll<HTMLButtonElement>('[data-image-action]').forEach(b=>b.addEventListener('click',async()=>{if(b.dataset.imageAction==='delete'&&!confirm('¿Eliminar esta imagen?'))return;await update(Number(b.dataset.id),b.dataset.imageAction??'');}));document.querySelectorAll<HTMLInputElement>('[data-position]').forEach(i=>i.addEventListener('change',()=>update(Number(i.dataset.id),'move',Number(i.value))));</script>
