@@ -20,6 +20,12 @@ createCsrfToken(Astro.cookies, Astro.url.protocol === 'https:');
 <AdminLayout title="Editar producto" active="/admin/productos">
   <p class="mb-5">
     <a href="/admin/productos" class="font-bold text-berry">← Productos</a>
+    <a
+      href="/admin/productos/nuevo"
+      class="rounded-full bg-berry px-5 py-3 text-sm font-bold text-white"
+    >
+      + Nuevo producto
+    </a>
   </p>
 
   <ProductForm product={product} />
