@@ -30,6 +30,8 @@ const featured: Product[] = await Promise.all(products.map(async (product) => {
   product.images = result.results as Product['images'];
   return product;
 }));
+
+const featuredInvert = featured.reverse();
 ---
 
 <section class="bg-cream px-5 py-16 sm:px-8 sm:py-24">
@@ -42,7 +44,7 @@ const featured: Product[] = await Promise.all(products.map(async (product) => {
       <a href={href} class="text-sm font-bold text-berry">{linkLabel}</a>
     </div>
 
-    {featured.length ? (
+    {featuredInvert.length ? (
       <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {featured.map((product, index) => <ProductCard product={product} index={index} />)}
       </div>
