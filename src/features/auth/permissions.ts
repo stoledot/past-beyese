@@ -14,7 +14,7 @@ export function requireAuth(
   const user = getCurrentUser(context);
 
   if (!user) {
-    return context.redirect('/login');
+    return context.redirect('/auth/login');
   }
 
   return user;
@@ -26,7 +26,7 @@ export function requireAdmin(
   const user = getCurrentUser(context);
 
   if (!user) {
-    return context.redirect('/login');
+    return context.redirect('/auth/login');
   }
 
   if (user.role !== 'admin') {
