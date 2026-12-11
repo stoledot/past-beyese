@@ -1,6 +1,8 @@
 import { env } from 'cloudflare:workers';
 import type { Product, ProductImage } from './types';
 
+
+
 export async function listProducts(publishedOnly = false): Promise<Product[]> {
   const q = publishedOnly ? " WHERE status='published'" : '';
   return (
@@ -35,3 +37,4 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   const p = await getProduct(slug);
   return p?.status === 'published' ? p : null;
 }
+

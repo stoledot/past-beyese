@@ -9,6 +9,7 @@ export const brand = {
 };
 
 export const navItems = [
+  { label: 'Mi cuenta', href: '/cuenta', note: 'Administra tus pedidos y tu información' },
   { label: 'Catálogo', href: '/tienda', note: 'Pasteles, panqués y antojos' },
   //{ label: 'Otras cosas que hacemos', href: '/otras-cosas', note: 'Detalles para celebrar' },
   { label: 'Quiénes somos', href: '/nosotros', note: 'Una historia hecha en casa' },
